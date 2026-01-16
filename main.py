@@ -1,13 +1,11 @@
-print("🤖 Начинаю запуск бота...")
 
-# Устанавливаем библиотеку если нет
 try:
     from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
     from telegram.ext import Application, CommandHandler, CallbackQueryHandler
 
-    print("✅ Библиотеки загружены")
+    print(" Библиотеки загружены")
 except ImportError:
-    print("❌ Библиотека не установлена. Устанавливаю...")
+    print(" Библиотека не установлена. Устанавливаю...")
     import subprocess
     import sys
 
@@ -15,9 +13,9 @@ except ImportError:
     from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
     from telegram.ext import Application, CommandHandler, CallbackQueryHandler
 
-    print("✅ Библиотека установлена")
+    print(" Библиотека установлена")
 
-# Простой тест
+
 questions = [
     ("Как читаешь книги?", ["От начала до конца", "Смотрю конец сначала", "Выборочно"]),
     ("Чем должна зацепить книга?", ["Сюжетом", "Любовной линией", "Философией"]),
@@ -29,7 +27,7 @@ questions = [
 
 scores = [10, 20, 30]  # Баллы за варианты А, Б, В
 
-# Результаты
+
 quotes = {
     (60, 90): "«Чтение хороших книг открывает затаенные мысли.» Шарль Пьермон",
     (91, 120): "«Всё в человеке переходит в книгу.» Антон Чехов",
@@ -44,9 +42,9 @@ async def start(update: Update, context):
     context.user_data['q'] = 0
 
     await update.message.reply_text(
-        f"Привет {user.first_name}! 📚\nТест о чтении книг.\n\nНажми кнопку:",
+        f"Привет {user.first_name}! \nТест о чтении книг.\n\nНажми кнопку:",
         reply_markup=InlineKeyboardMarkup([
-            [InlineKeyboardButton("▶️ НАЧАТЬ", callback_data="next")]
+            [InlineKeyboardButton("▶ НАЧАТЬ", callback_data="next")]
         ])
     )
 
@@ -73,7 +71,7 @@ async def ask(update: Update, context):
         )])
 
     await query.edit_message_text(
-        f"📖 Вопрос {q_num + 1}/{len(questions)}\n\n{question}",
+        f" Вопрос {q_num + 1}/{len(questions)}\n\n{question}",
         reply_markup=InlineKeyboardMarkup(buttons)
     )
 
@@ -83,12 +81,12 @@ async def answer(update: Update, context):
     query = update.callback_query
     await query.answer()
 
-    # Добавляем баллы
+
     points = int(query.data)
     context.user_data['score'] += points
     context.user_data['q'] += 1
 
-    # Следующий вопрос
+
     await ask(update, context)
 
 
@@ -96,7 +94,7 @@ async def show_result(update: Update, context):
     """Результат"""
     score = context.user_data['score']
 
-    # Находим цитату
+
     quote = "Спасибо за тест!"
     for (min_s, max_s), q in quotes.items():
         if min_s <= score <= max_s:
@@ -104,18 +102,18 @@ async def show_result(update: Update, context):
             break
 
     result_text = f"""
-🎉 Готово!
+ Готово!
 
-🏆 Баллов: {score}
+ Баллов: {score}
 
-💬 Твоя цитата:
+ Твоя цитата:
 {quote}
 
 """
 
     keyboard = InlineKeyboardMarkup([
-        [InlineKeyboardButton("🔄 Еще раз", callback_data="restart")],
-        [InlineKeyboardButton("✖️ Выход", callback_data="exit")]
+        [InlineKeyboardButton("Еще раз", callback_data="restart")],
+        [InlineKeyboardButton("Выход", callback_data="exit")]
     ])
 
     await update.callback_query.edit_message_text(result_text, reply_markup=keyboard)
@@ -133,7 +131,7 @@ async def button(update: Update, context):
         context.user_data['q'] = 0
         await ask(update, context)
     elif data == "exit":
-        await query.edit_message_text("Пока! 😊\nНапиши /start для нового теста")
+        await query.edit_message_text("Пока! \nНапиши /start для нового теста")
     elif data in ["10", "20", "30"]:
         await answer(update, context)
 
@@ -152,37 +150,37 @@ async def help_cmd(update: Update, context):
 def main():
     """Запуск"""
     print("\n" + "=" * 50)
-    print("🤖 ПРОСТОЙ ТЕЛЕГРАМ БОТ ДЛЯ ТЕСТА")
+    print("ПРОСТОЙ ТЕЛЕГРАМ БОТ ДЛЯ ТЕСТА")
     print("=" * 50)
 
     # Получаем токен
     TOKEN = "8551024779:AAFqr9Cyo6uOXhSlKJiGkk8Mup6jveo5fXA"
     if not TOKEN:
-        print("❌ Нужен токен! Получи его у @BotFather")
+        print("Нужен токен! Получи его у @BotFather")
         return
 
-    print("🚀 Запускаю бота...")
+    print("Запускаю бота...")
 
     try:
-        # Создаем бота
+
         app = Application.builder().token(TOKEN).build()
 
-        # Команды
+
         app.add_handler(CommandHandler("start", start))
         app.add_handler(CommandHandler("help", help_cmd))
         app.add_handler(CallbackQueryHandler(button))
 
-        print("✅ Бот запущен!")
-        print("📱 Найди своего бота в Telegram и напиши /start")
-        print("⏹️  Остановить бота: Ctrl+C")
+        print("Бот запущен!")
+        print("Найди своего бота в Telegram и напиши /start")
+        print("Остановить бота: ")
         print("-" * 50)
 
-        # Запускаем
+
         app.run_polling()
 
     except Exception as e:
-        print(f"❌ Ошибка: {e}")
-        print("\n🔧 Проверь:")
+        print(f" Ошибка: {e}")
+        print("\n Проверь:")
         print("1. Токен правильный?")
         print("2. Интернет есть?")
         print("3. Попробуй перезапустить")
